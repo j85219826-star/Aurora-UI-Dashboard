@@ -8,7 +8,7 @@ A premium, cyber-minimalist, **fully responsive multi-page observability and dev
 
 > 🚫 **Zero JavaScript. Zero Heavy Framework Dependencies.** Just raw, high-performance styling layout architecture.
 
-[🔗 Explore The Live Demo](https://YOUR_GITHUB_USERNAME.github.io/aurora-dashboard-ui/) | [🐛 Report an Issue](https://github.com/YOUR_GITHUB_USERNAME/aurora-dashboard-ui/issues)
+[🔗 Explore The Live Demo](https://j85219826-star.github.io/Aurora-UI-Dashboard/) | [🐛 Report an Issue](https://github.com/j85219826-star/Aurora-UI-Dashboard/issues)
 
 ---
 
