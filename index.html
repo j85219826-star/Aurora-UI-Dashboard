@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurora UI - Responsive Multi-Section Observability Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ==========================================================================
+       1. CORE ARCHITECTURE & VARIABLES (Deep Dark & Aurora Green Theme)
+       ========================================================================== */
+    :root {
+      --bg-dark: #0d1013;
+      --bg-panel: rgba(20, 24, 33, 0.85);
+      --aurora-green: #00ff88;
+      --deep-blue: #0077ff;
+      --text-main: #f0f4f8;
+      --text-muted: #8796a5;
+      --border-light: rgba(255, 255, 255, 0.06);
+      --card-glow: 0 0 20px rgba(0, 255, 136, 0.25);
+      --panel-blur: blur(16px);
+      --radius-panel: 14px;
+      --transition-base: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Hidden inputs used to manage active page states purely via CSS */
+    input[type="radio"].tab-switch,
+    input[type="checkbox"]#menu-toggle {
+      display: none;
+    }
+
+    /* ==========================================================================
+       2. RESPONSIBLE SIDEBAR & NAVIGATION DRAWER
+       ========================================================================== */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-panel);
+      backdrop-filter: var(--panel-blur);
+      -webkit-backdrop-filter: var(--panel-blur);
+      border-right: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      padding: 2rem;
+      z-index: 100;
+      flex-shrink: 0;
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--aurora-green);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 3.5rem;
+      letter-spacing: 1px;
+    }
+
+    .nav-links {
+      list-style: none;
+    }
+
+    .nav-links li {
+      margin-bottom: 0.5rem;
+    }
+
+    /* Stylized functional tab triggers acting as page routers */
+    .nav-links label {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 14px 18px;
+      border-radius: var(--radius-panel);
+      cursor: pointer;
+      transition: var(--transition-base);
+      font-weight: 500;
+    }
+
+    .nav-links label:hover {
+      color: var(--text-main);
+      background-color: rgba(255, 255, 255, 0.03);
+    }
+
+    .nav-icon {
+      font-size: 1.1rem;
+    }
+
+    /* Mobile Header Hamburger styling triggers */
+    .mobile-header {
+      display: none;
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border-light);
+      padding: 1rem 1.5rem;
+      width: 100%;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 110;
+      justify-content: space-between;
+      align-items: center;
+      backdrop-filter: var(--panel-blur);
+    }
+
+    .menu-btn {
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text-main);
+      user-select: none;
+    }
+
+    /* ==========================================================================
+       3. CSS ROUTING LOGIC (Connecting Sidebar Selections to Pages)
+       ========================================================================== */
+    #tab-overview:checked ~ .sidebar label[for="tab-overview"],
+    #tab-metrics:checked ~ .sidebar label[for="tab-metrics"],
+    #tab-deployment:checked ~ .sidebar label[for="tab-deployment"],
+    #tab-security:checked ~ .sidebar label[for="tab-security"] {
+      color: var(--bg-dark);
+      background-color: var(--aurora-green);
+      font-weight: 600;
+      box-shadow: 0 4px 15px rgba(0, 255, 136, 0.2);
+    }
+
+    /* Hide all pages by default, show them only when their specific radio button is triggered */
+    .page-view {
+      display: none;
+      animation: fadeIn 0.4s ease forwards;
+    }
+
+    #tab-overview:checked ~ .dashboard-container #view-overview,
+    #tab-metrics:checked ~ .dashboard-container #view-metrics,
+    #tab-deployment:checked ~ .dashboard-container #view-deployment,
+    #tab-security:checked ~ .dashboard-container #view-security {
+      display: block;
+    }
+
+    /* ==========================================================================
+       4. LAYOUT DESIGN & VIEWPORTS
+       ========================================================================== */
+    .dashboard-container {
+      flex: 1;
+      padding: 2.5rem;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .main-header {
+      margin-bottom: 2.5rem;
+    }
+
+    .main-header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--aurora-green), var(--deep-blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .main-header p {
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    /* Smart Fluid Grid Layouts */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .split-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.75rem;
+    }
+
+    /* ==========================================================================
+       5. COMPONENT DESIGNS & GLASSMORPHISM
+       ========================================================================== */
+    .card.glass {
+      background-color: var(--bg-panel);
+      backdrop-filter: var(--panel-blur);
+      -webkit-backdrop-filter: var(--panel-blur);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-panel);
+      padding: 2rem;
+      transition: var(--transition-base);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card.glass:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--card-glow);
+      border-color: rgba(0, 255, 136, 0.2);
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 1.25rem;
+    }
+
+    .card .value {
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+
+    .badge {
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 30px;
+    }
+    .badge.success { background: rgba(0, 255, 136, 0.1); color: var(--aurora-green); }
+    .badge.warn { background: rgba(255, 170, 0, 0.1); color: #ffaa00; }
+    .badge.danger { background: rgba(255, 68, 68, 0.1); color: #ff4444; }
+
+    /* Timeline & Data Elements */
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .metric-row:last-child { border: none; }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--deep-blue), var(--aurora-green));
+      border-radius: 10px;
+    }
+
+    /* ==========================================================================
+       6. DEEP RESPONSIVE RE-ARCHITECTURE (Media Queries)
+       ========================================================================== */
+    
+    /* Desktop Scaling Adjustments */
+    @media (max-width: 1200px) {
+      .split-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Tablets & Mobile Framework Transformation */
+    @media (max-width: 992px) {
+      body {
+        flex-direction: column;
+        padding-top: 70px; /* Leave space for sticky mobile top bar */
+      }
+
+      .mobile-header {
+        display: flex;
+      }
+
+      /* Transform standard sidebar into an off-screen modal drawer */
+      .sidebar {
+        position: fixed;
+        top: 70px;
+        left: -100%;
+        width: 280px;
+        height: calc(100vh - 70px);
+        border-right: 1px solid var(--border-light);
+        border-bottom: none;
+        transition: var(--transition-base);
+        box-shadow: 20px 0 40px rgba(0,0,0,0.5);
+      }
+
+      /* Sliding logic triggered when hamburger button changes checkbox state */
+      #menu-toggle:checked ~ .sidebar {
+        left: 0;
+      }
+
+      .dashboard-container {
+        padding: 1.5rem;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .main-header h1 { font-size: 1.75rem; }
+      .card.glass { padding: 1.5rem; }
+      .card .value { font-size: 1.9rem; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Stateful Navigation Controllers -->
+  <input type="radio" name="dashboard-tabs" id="tab-overview" class="tab-switch" checked>
+  <input type="radio" name="dashboard-tabs" id="tab-metrics" class="tab-switch">
+  <input type="radio" name="dashboard-tabs" id="tab-deployment" class="tab-switch">
+  <input type="radio" name="dashboard-tabs" id="tab-security" class="tab-switch">
+  <input type="checkbox" id="menu-toggle">
+
+  <!-- Mobile Top Bar View -->
+  <div class="mobile-header">
+    <div class="logo">✨ AURORA</div>
+    <label for="menu-toggle" class="menu-btn">☰</label>
+  </div>
+
+  <!-- Main System Sidebar Controller -->
+  <nav class="sidebar">
+    <div class="logo">
+      <span class="icon">✨</span> AURORA
+    </div>
+    <ul class="nav-links">
+      <li>
+        <label for="tab-overview"><span class="nav-icon">📊</span> Overview</label>
+      </li>
+      <li>
+        <label for="tab-metrics"><span class="nav-icon">🚀</span> Analytics</label>
+      </li>
+      <li>
+        <label for="tab-deployment"><span class="nav-icon">⚡</span> Deployment</label>
+      </li>
+      <li>
+        <label for="tab-security"><span class="nav-icon">🛡️</span> Security</label>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Dynamic Dashboard Content Router Container -->
+  <main class="dashboard-container">
+    
+    <!-- PAGE 1: OVERVIEW BLOCK -->
+    <div class="page-view" id="view-overview">
+      <header class="main-header">
+        <h1>System Overview</h1>
+        <p>Live health diagnostics status map.</p>
+      </header>
+      
+      <div class="dashboard-grid">
+        <div class="card glass">
+          <h2>Active Sessions</h2>
+          <div class="value">1,482 <span class="badge success">+4.2%</span></div>
+        </div>
+        <div class="card glass">
+          <h2>API Load Rate</h2>
+          <div class="value">94.8% <span class="badge warn">Optimal</span></div>
+        </div>
+        <div class="card glass">
+          <h2>Server Latency</h2>
+          <div class="value">42ms <span class="badge success">-11ms</span></div>
+        </div>
+      </div>
+
+      <div class="split-layout">
+        <div class="card glass">
+          <h2>Core Server Allocation</h2>
+          <div class="metric-row">
+            <div><strong>Database Cluster Node A</strong><p style="color: var(--text-muted); font-size:0.85rem">Active sync running.</p></div>
+            <span class="badge success">Online</span>
+          </div>
+          <div class="metric-row">
+            <div><strong>Gemini API Gateway Broker</strong><p style="color: var(--text-muted); font-size:0.85rem">Awaiting incoming streaming requests.</p></div>
+            <span class="badge success">Idle</span>
+          </div>
+        </div>
+        <div class="card glass">
+          <h2>Quick Analytics</h2>
+          <p style="color:var(--text-muted); margin-bottom:1rem">Storage Volume</p>
+          <div class="progress-bar"><div class="progress-fill" style="width: 72%"></div></div>
+          <p style="font-size:0.85rem; margin-top:0.5rem; text-align:right">72% Exhausted</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 2: ANALYTICS BLOCK -->
+    <div class="page-view" id="view-metrics">
+      <header class="main-header">
+        <h1>Analytics Insights</h1>
+        <p>Granular telemetry tracking logs.</p>
+      </header>
+      
+      <div class="dashboard-grid">
+        <div class="card glass">
+          <h2>Total Requests Served</h2>
+          <div class="value">8.4M <span class="badge success">Stable</span></div>
+        </div>
+        <div class="card glass">
+          <h2>Bandwidth Consumed</h2>
+          <div class="value">1.2 TB <span class="badge success">Normal</span></div>
+        </div>
+      </div>
+
+      <div class="card glass" style="margin-top:2rem">
+        <h2>Language Engine Runtime Metrics</h2>
+        <div class="metric-row"><span>Node.js Thread Pooling</span> <strong>88% capacity</strong></div>
+        <div class="metric-row"><span>V8 Garbage Collection Sweep</span> <strong>0.4ms duration</strong></div>
+        <div class="metric-row"><span>DOM Reflow Frame Rate</span> <strong>60 fps flat</strong></div>
+      </div>
+    </div>
+
+    <!-- PAGE 3: DEPLOYMENT LOGS BLOCK -->
+    <div class="page-view" id="view-deployment">
+      <header class="main-header">
+        <h1>Deployment Pipelines</h1>
+        <p>Continuous Integration / Continuous Delivery engines.</p>
+      </header>
+      
+      <div class="card glass">
+        <h2>Production Git Actions Pipeline Logs</h2>
+        <div class="metric-row" style="border-left: 3px solid var(--aurora-green); padding-left:1rem">
+          <div><strong>Commit #8291a — Hotfix state variables complete</strong><p style="color:var(--text-muted)">Deployed successfully to Cloud edge instances.</p></div>
+          <span class="badge success">Success</span>
+        </div>
+        <div class="metric-row" style="border-left: 3px solid var(--aurora-green); padding-left:1rem; margin-top:1rem">
+          <div><strong>Commit #8280f — Integrated Gemini Core Stream UI Components</strong><p style="color:var(--text-muted)">Production environment verified via automated checks.</p></div>
+          <span class="badge success">Success</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 4: SECURITY PROTOCOLS BLOCK -->
+    <div class="page-view" id="view-security">
+      <header class="main-header">
+        <h1>Security Matrix</h1>
+        <p>Access control tokens and infrastructure protection parameters.</p>
+      </header>
+      
+      <div class="dashboard-grid">
+        <div class="card glass">
+          <h2>Threat Isolation Status</h2>
+          <div class="value" style="color: var(--aurora-green)">SECURE</div>
+        </div>
+        <div class="card glass">
+          <h2>SSL Token Lifecycle</h2>
+          <div class="value">288 Days <span class="badge success">Valid</span></div>
+        </div>
+      </div>
+
+      <div class="card glass" style="margin-top:2rem">
+        <h2>Active Audits & Firewalls</h2>
+        <div class="metric-row"><span>CORS Domain Access Origin Enforcement</span> <span class="badge success">Enabled</span></div>
+        <div class="metric-row"><span>DDoS Volumetric Traffic Shaving Engine</span> <span class="badge success">Active</span></div>
+        <div class="metric-row"><span>Brute Force Request Limits (Rate Limiting)</span> <span class="badge success">Active</span></div>
+      </div>
+    </div>
+
+  </main>
+
+</body>
+</html>
